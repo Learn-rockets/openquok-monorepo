@@ -496,6 +496,7 @@ export class SubscriptionGuardService {
     }
 
     async isSharePostPreviewEnabledForOrganization(organizationId: string): Promise<boolean> {
+        if (!this.subscriptionService.billingEnabled()) return true;
         const tier = await this.subscriptionService.resolveOrganizationPlanTier(organizationId);
         return planLimitsForTier(tier).share_post_preview;
     }
@@ -507,6 +508,7 @@ export class SubscriptionGuardService {
         if (!(await this.isSharePostPreviewEnabledForOrganization(organizationId))) {
             return false;
         }
+        if (!this.subscriptionService.billingEnabled()) return true;
         const owned = await this.subscriptionService.getOwnedAccountSubscription(authUserId);
         const viewerTier = owned?.subscription_tier ?? "FREE";
         return planLimitsForTier(viewerTier).share_post_preview;

@@ -96,7 +96,7 @@
 		void getBillingPresenter.loadOwnedAccountBillingVmStateless().then((vm) => {
 			if (cancelled) return;
 			viewerAccountAllowsComments = vm
-				? planLimitsForTier(vm.tier).share_post_preview
+				? !vm.billingEnabled || planLimitsForTier(vm.tier).share_post_preview
 				: false;
 		});
 		return () => {

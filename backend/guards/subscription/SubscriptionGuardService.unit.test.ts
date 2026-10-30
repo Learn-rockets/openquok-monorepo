@@ -495,6 +495,32 @@ describe("SubscriptionGuardService boolean and role gates", () => {
     });
 });
 
+describe("SubscriptionGuardService share post preview flags", () => {
+    it("disables share preview and collaboration for a FREE workspace when billing is enabled", async () => {
+        const guard = createGuardHarness({ workspaceTier: "FREE" });
+        await expect(guard.isSharePostPreviewEnabledForOrganization(organizationId)).resolves.toBe(false);
+        await expect(
+            guard.isCollaborationCommentsEnabledForOrganization(organizationId, authUserId)
+        ).resolves.toBe(false);
+    });
+
+    it("disables collaboration when the viewer's owned account plan lacks share preview", async () => {
+        const guard = createGuardHarness({ workspaceTier: "TEAM" });
+        await expect(guard.isSharePostPreviewEnabledForOrganization(organizationId)).resolves.toBe(true);
+        await expect(
+            guard.isCollaborationCommentsEnabledForOrganization(organizationId, authUserId)
+        ).resolves.toBe(false);
+    });
+
+    it("enables share preview and collaboration without a subscription when billing is disabled", async () => {
+        const guard = createGuardHarness({ workspaceTier: "FREE", billingEnabled: false });
+        await expect(guard.isSharePostPreviewEnabledForOrganization(organizationId)).resolves.toBe(true);
+        await expect(
+            guard.isCollaborationCommentsEnabledForOrganization(organizationId, authUserId)
+        ).resolves.toBe(true);
+    });
+});
+
 function channelRow(disabled: boolean): IntegrationLike {
     return {
         id: faker.string.uuid(),
