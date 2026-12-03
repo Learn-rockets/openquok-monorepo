@@ -70,6 +70,8 @@ services:
     image: ${OPENQUOK_IMAGE_REGISTRY}/openquok-web:${OPENQUOK_IMAGE_TAG:-latest}
     pull_policy: always
     restart: unless-stopped
+    # Caps growth on the shared host; the process was seen peaking at 2.17 GB.
+    mem_limit: 2560m
     environment:
       NODE_ENV: production
       HOST: "0.0.0.0"
